@@ -644,6 +644,14 @@ function add_asterisk(summand, state::Symbol, input::Symbol, noise::Symbol)
     end
 end
 
+function _system_matrix(A::AbstractMatrix)
+    return A
+end
+
+function _system_matrix(x)
+    return hcat(x)
+end
+
 """
     extract_sum(summands, state::Symbol, input::Symbol, noise::Symbol)
 
@@ -668,19 +676,19 @@ julia> using MathematicalSystems: extract_sum
 
 julia> extract_sum([:(A1*x)], :x, :u, :w)
 1-element Vector{Tuple{Any, Symbol}}:
- (:(hcat(A1)), :A)
+ (:(MathematicalSystems._system_matrix(A1)), :A)
 
 julia> extract_sum([:(A1*x), :(B1*u), :c], :x, :u, :w)
 3-element Vector{Tuple{Any, Symbol}}:
- (:(hcat(A1)), :A)
- (:(hcat(B1)), :B)
+ (:(MathematicalSystems._system_matrix(A1)), :A)
+ (:(MathematicalSystems._system_matrix(B1)), :B)
  (:(vcat(c)), :c)
 
 julia> extract_sum([:(A1*x7), :( B1*u7), :( B2*w7)], :x7, :u7, :w7)
 3-element Vector{Tuple{Any, Symbol}}:
- (:(hcat(A1)), :A)
- (:(hcat(B1)), :B)
- (:(hcat(B2)), :D)
+ (:(MathematicalSystems._system_matrix(A1)), :A)
+ (:(MathematicalSystems._system_matrix(B1)), :B)
+ (:(MathematicalSystems._system_matrix(B2)), :D)
 ```
 
 ### Notes
@@ -714,18 +722,18 @@ function extract_sum(summands, state::Symbol, input::Symbol, noise::Symbol)
         @match summand begin
             :($array * $var) => begin
                 if state == var
-                    push!(params, (Expr(:call, :hcat, array), :A))
+                    push!(params, (Expr(:call, GlobalRef(@__MODULE__, :_system_matrix), array), :A))
                     # obtain "state_dim" for later using in IdentityMultiple
                     state_dim = Expr(:call, :size, :($array), 1)
                     got_state_dim = true
                     num_state_assignments += 1
 
                 elseif input == var
-                    push!(params, (Expr(:call, :hcat, array), :B))
+                    push!(params, (Expr(:call, GlobalRef(@__MODULE__, :_system_matrix), array), :B))
                     num_input_assignments += 1
 
                 elseif noise == var
-                    push!(params, (Expr(:call, :hcat, array), :D))
+                    push!(params, (Expr(:call, GlobalRef(@__MODULE__, :_system_matrix), array), :D))
                     num_noise_assignments += 1
 
                 else

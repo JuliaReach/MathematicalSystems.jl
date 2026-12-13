@@ -352,3 +352,18 @@ end
     # initial state assignment doesn't match state variable (equality form)
     @test_throws ArgumentError @system(x' = -x, t(0) = Interval(-1.0, 1.0))
 end
+
+@testset "Matrix representation in system macros" begin
+    A = Id(2)
+    B = Diagonal([2.0, 3.0])
+    D = view([1.0 2.0; 3.0 4.0], :, :)
+    sys = @system(x' = A * x + B * u + D * w)
+    @test state_matrix(sys) === A
+    @test input_matrix(sys) === B
+    @test noise_matrix(sys) === D
+
+    b = [2.0, 3.0]
+    sys = @system(x' = A * x + b * u)
+    @test input_matrix(sys) == reshape(b, 2, 1)
+    @test state_matrix(@system(x' = 2.0x)) == fill(2.0, 1, 1)
+end

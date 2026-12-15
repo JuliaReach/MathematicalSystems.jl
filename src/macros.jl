@@ -514,6 +514,10 @@ function extract_dyn_equation_parameters(equation, state, input, noise, dim, AT)
         # the dimension argument needs to be a iterable
         isnothing(dim) &&
             throw(ArgumentError("for a blackbox system, the dimension has to be defined"))
+        if length(rhs.args) > 1 && rhs.args[2] != state
+            throw(ArgumentError("the first argument of $(rhs.args[1]) must be the state " *
+                                "variable `$state`, got `$(rhs.args[2])`"))
+        end
         if dim isa Symbol
             dim_vec = [dim]
         else

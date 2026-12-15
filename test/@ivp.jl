@@ -20,6 +20,13 @@
     @test_throws ArgumentError @ivp(x' = -x, t(0) = Interval(-1.0, 1.0))
 end
 
+@testset "@ivp state in a black-box equation" begin
+    f = identity
+    U0 = [1]
+    @test_throws ArgumentError @ivp(u' = f(xxx), u(0) ∈ U0, dim:1)
+    @test system(@ivp(u' = f(u), u(0) ∈ U0, dim:1)) == BlackBoxContinuousSystem(f, 1)
+end
+
 @testset "@ivp for constrained parametric control systems" begin
     @static if isdefined(@__MODULE__, :LazySets)
         AS = rand(MatrixZonotope)

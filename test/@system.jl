@@ -305,6 +305,8 @@ end
     sys = @system(x⁺=f1(x, u), x ∈ X, u ∈ U, dims=(2, 2))
     @test sys == ConstrainedBlackBoxControlDiscreteSystem(f1, 2, 2, X, U)
 
+    @test_throws ArgumentError @system(x⁺=f1(y, u), dims=(2, 2))
+    @test_throws ArgumentError @system(x⁺=f1(y, u, w), dims=(2, 2, 2))
     sys = @system(x⁺=f1(x, u, w), x ∈ X, u ∈ U, w ∈ W, dims=(2, 2, 2))
     @test sys == NoisyConstrainedBlackBoxControlDiscreteSystem(f1, 2, 2, 2, X, U, W)
 end

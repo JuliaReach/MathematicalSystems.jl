@@ -14,12 +14,21 @@ struct SystemWithOutput{ST<:AbstractSystem,MT<:AbstractMap} <: AbstractSystem
     outputmap::MT
 end
 statedim(swo::SystemWithOutput) = statedim(swo.s)
+stateset(swo::SystemWithOutput) = stateset(swo.s)
 inputdim(swo::SystemWithOutput) = inputdim(swo.s)
 inputset(swo::SystemWithOutput) = inputset(swo.s)
+noisedim(swo::SystemWithOutput) = noisedim(swo.s)
+noiseset(swo::SystemWithOutput) = noiseset(swo.s)
 outputdim(swo::SystemWithOutput) = outputdim(swo.outputmap)
 outputmap(swo::SystemWithOutput) = swo.outputmap
 islinear(swo::SystemWithOutput) = islinear(swo.s) && islinear(swo.outputmap)
 isaffine(swo::SystemWithOutput) = isaffine(swo.s) && isaffine(swo.outputmap)
+ispolynomial(swo::SystemWithOutput) = ispolynomial(swo.s)
+isblackbox(swo::SystemWithOutput) = isblackbox(swo.s)
+isnoisy(swo::SystemWithOutput) = isnoisy(swo.s)
+iscontrolled(swo::SystemWithOutput) = iscontrolled(swo.s)
+isconstrained(swo::SystemWithOutput) = isconstrained(swo.s)
+isparametric(swo::SystemWithOutput) = isparametric(swo.s)
 
 """
     LinearTimeInvariantSystem(A, B, C, D)

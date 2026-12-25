@@ -653,10 +653,12 @@ end
     s = SecondOrderContinuousSystem(M, C, fi, fe)
     @test mass_matrix(s) == M && viscosity_matrix(s) == C
     @test statedim(s) == 2
+    @test inputdim(s) == 0
     @test noisedim(s) == 0
     @test !islinear(s)
     @test !isaffine(s)
     @test !ispolynomial(s)
+    @test !isblackbox(s)
     @test !isnoisy(s)
     @test !iscontrolled(s)
     @test !isconstrained(s)
@@ -675,10 +677,12 @@ end
     @test mass_matrix(s) == M && viscosity_matrix(s) == C
     @test stateset(s) === X && inputset(s) === U
     @test statedim(s) == 2
+    @test inputdim(s) == 0
     @test noisedim(s) == 0
     @test !islinear(s)
     @test !isaffine(s)
     @test !ispolynomial(s)
+    @test !isblackbox(s)
     @test !isnoisy(s)
     @test !iscontrolled(s)
     @test isconstrained(s)

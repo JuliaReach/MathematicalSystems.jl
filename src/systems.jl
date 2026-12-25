@@ -3144,6 +3144,9 @@ for (Z, AZ) in ((:SecondOrderContinuousSystem, :AbstractContinuousSystem),
         function statedim(s::$Z)
             return size(s.M, 1)
         end
+        function inputdim(s::$Z)
+            return 0
+        end
         function noisedim(s::$Z)
             return 0
         end
@@ -3163,6 +3166,9 @@ for (Z, AZ) in ((:SecondOrderContinuousSystem, :AbstractContinuousSystem),
                 return false
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)
@@ -3253,6 +3259,9 @@ for (Z, AZ) in ((:SecondOrderConstrainedContinuousSystem, :AbstractContinuousSys
         function statedim(s::$Z)
             return size(s.M, 1)
         end
+        function inputdim(s::$Z)
+            return 0
+        end
         function noisedim(s::$Z)
             return 0
         end
@@ -3278,6 +3287,9 @@ for (Z, AZ) in ((:SecondOrderConstrainedContinuousSystem, :AbstractContinuousSys
                 return false
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)

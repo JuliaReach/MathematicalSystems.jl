@@ -17,6 +17,10 @@ function statedim end
     stateset(s::AbstractSystem)
 
 Returns the set of allowed states of system `s`.
+
+### Notes
+
+This function is only defined if `isconstrained(s)` holds.
 """
 stateset(::AbstractSystem)
 function stateset end
@@ -25,6 +29,10 @@ function stateset end
     inputdim(s::AbstractSystem)
 
 Returns the dimension of the input space of system `s`.
+
+### Notes
+
+The result is `0` if `iscontrolled(s)` does not hold.
 """
 inputdim(::AbstractSystem)
 function inputdim end
@@ -33,6 +41,10 @@ function inputdim end
     inputset(s::AbstractSystem)
 
 Returns the set of allowed inputs of system `s`.
+
+### Notes
+
+This function is only defined if `isconstrained(s)` and `iscontrolled(s)` hold.
 """
 inputset(::AbstractSystem)
 function inputset end
@@ -41,6 +53,10 @@ function inputset end
     noisedim(s::AbstractSystem)
 
 Returns the dimension of the noise space of system `s`.
+
+### Notes
+
+The result is `0` if `isnoisy(s)` does not hold.
 """
 noisedim(::AbstractSystem)
 function noisedim end
@@ -49,6 +65,10 @@ function noisedim end
     noiseset(s::AbstractSystem)
 
 Returns the set of allowed noises of system `s`.
+
+### Notes
+
+This function is only defined if `isconstrained(s)` and `isnoisy(s)` hold.
 """
 noiseset(::AbstractSystem)
 function noiseset end
@@ -62,6 +82,9 @@ Returns the state matrix of an affine system.
 
 The state matrix is the matrix proportional to the state, e.g. the matrix `A`
 in the linear continuous system ``x' = Ax``.
+
+This function is only defined if `islinear(s)` or `isaffine(s)` holds, except
+for second-order systems (see `mass_matrix` etc. instead).
 """
 state_matrix(::AbstractSystem)
 function state_matrix end
@@ -75,6 +98,8 @@ Returns the input matrix of a system with linear input.
 
 The input matrix is the matrix proportional to the input, e.g. the matrix `B`
 in the linear continuous system with input, ``x' = Ax + Bu``.
+
+This function is only defined if `iscontrolled(s)` holds and `islinear(s)` or `isaffine(s)` holds.
 """
 input_matrix(::AbstractSystem)
 function input_matrix end
@@ -88,6 +113,8 @@ Returns the noise matrix of a system with linear noise.
 
 The noise matrix is the matrix proportional to the noise, e.g. the matrix `D`
 in the linear system with noise, ``x' = Ax + Dw``.
+
+This function is only defined if `isnoisy(s)` holds and `islinear(s)` or `isaffine(s)` holds.
 """
 noise_matrix(::AbstractSystem)
 function noise_matrix end
@@ -100,6 +127,8 @@ Returns the affine term in an affine system.
 ### Notes
 
 The affine term is e.g. the vector ``c`` in the affine system ``x' = Ax + c``.
+
+This function is only defined if `isaffine(s)` holds.
 """
 affine_term(::AbstractSystem)
 function affine_term end
@@ -107,7 +136,11 @@ function affine_term end
 @doc """
     mapping(s::AbstractSystem)
 
-Returns the mapping of a black-box system.
+Returns the mapping of a black-box or polynomial system.
+
+### Notes
+
+This function is only defined if `isblackbox(s)` or `ispolynomial(s)` holds.
 """
 mapping(::AbstractSystem)
 function mapping end

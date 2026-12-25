@@ -2680,6 +2680,9 @@ for (Z, AZ) in ((:SecondOrderLinearContinuousSystem, :AbstractContinuousSystem),
             function ispolynomial(::$T)
                 return false
             end
+            function isblackbox(::$T)
+                return false
+            end
             function isnoisy(::$T)
                 return false
             end
@@ -2789,6 +2792,9 @@ for (Z, AZ) in ((:SecondOrderAffineContinuousSystem, :AbstractContinuousSystem),
                 return true
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)
@@ -2917,6 +2923,9 @@ for (Z, AZ) in
                 return false
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)
@@ -3054,6 +3063,9 @@ for (Z, AZ) in
                 return true
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)
@@ -3375,6 +3387,9 @@ for (Z, AZ) in ((:LinearParametricContinuousSystem, :AbstractContinuousSystem),
             function ispolynomial(::$T)
                 return false
             end
+            function isblackbox(::$T)
+                return false
+            end
             function isnoisy(::$T)
                 return false
             end
@@ -3475,6 +3490,9 @@ for (Z, AZ) in
                 return false
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)
@@ -3579,6 +3597,9 @@ for (Z, AZ) in
                 return false
             end
             function ispolynomial(::$T)
+                return false
+            end
+            function isblackbox(::$T)
                 return false
             end
             function isnoisy(::$T)

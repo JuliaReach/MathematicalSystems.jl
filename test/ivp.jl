@@ -26,6 +26,7 @@
     @test isnoisy(P)
     @test iscontrolled(P)
     @test isconstrained(P)
+    @test !isparametric(P)
     @test affine_term(P) == c
 
     f() = 1

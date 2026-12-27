@@ -1042,7 +1042,7 @@ macro system(expr...)
         dyn_eq, AT, constr, state, input, noise, dim, x0, parametric = _parse_system(expr)
         sys_type, var_names = _get_system_type(dyn_eq, AT, constr, state, input, noise, dim,
                                                parametric)
-        sys = Expr(:call, :($sys_type), :($(var_names...)))
+        sys = Expr(:call, sys_type, var_names...)
         if isnothing(x0)
             return esc(sys)
         else
@@ -1132,7 +1132,7 @@ macro ivp(expr...)
             dyn_eq, AT, constr, state, input, noise, dim, x0, parametric = _parse_system(expr)
             sys_type, var_names = _get_system_type(dyn_eq, AT, constr, state, input, noise, dim,
                                                    parametric)
-            sys = Expr(:call, :($sys_type), :($(var_names...)))
+            sys = Expr(:call, sys_type, var_names...)
             if isnothing(x0)
                 return throw(ArgumentError("an initial-value problem should define the " *
                                            "initial states, but such expression was not found"))

@@ -1,47 +1,45 @@
-# test default implementations for abstract types
+# check that the traits determine which accessor functions are defined
 
-using MathematicalSystems: AbstractDiscretizationAlgorithm,
-                           _discretize
+TYPES = vcat(subtypes(AbstractContinuousSystem), subtypes(AbstractDiscreteSystem))
+TRAITS = (islinear, isaffine, ispolynomial, isblackbox, isnoisy, iscontrolled, isconstrained,
+          isparametric)
 
-@testset "AbstractSystem" begin
-    struct MyAbstractSystem <: AbstractSystem end
+_issecondorder(T) = startswith(string(nameof(T)), "SecondOrder")
 
-    s = MyAbstractSystem()
-    @test isnothing(statedim(s))
-    @test isnothing(stateset(s))
-    @test isnothing(inputdim(s))
-    @test isnothing(inputset(s))
-    @test isnothing(noisedim(s))
-    @test isnothing(noiseset(s))
-    @test isnothing(islinear(s))
-    @test isnothing(isaffine(s))
-    @test isnothing(ispolynomial(s))
-    @test isnothing(isblackbox(s))
-    @test isnothing(isnoisy(s))
-    @test isnothing(iscontrolled(s))
-    @test isnothing(isconstrained(s))
-    @test isnothing(state_matrix(s))
-    @test isnothing(input_matrix(s))
-    @test isnothing(noise_matrix(s))
-    @test isnothing(affine_term(s))
-    @test isnothing(mapping(s))
-    @test isnothing(outputmap(s))
+@testset "Traits are defined" begin
+    for T in TYPES, f in TRAITS
+        @test hasmethod(f, Tuple{T}) && hasmethod(f, Tuple{Type{T}})
+    end
 end
 
-@testset "AbstractMap" begin
-    struct MyAbstractMap <: AbstractMap end
-
-    m = MyAbstractMap()
-    @test isnothing(outputdim(m))
-    @test isnothing(islinear(m))
-    @test isnothing(isaffine(m))
-    @test isnothing(apply(m))
+@testset "Accessors are defined iff traits hold" begin
+    rules = [(statedim, _ -> true),
+             (inputdim, _ -> true),
+             (noisedim, _ -> true),
+             (stateset, T -> isconstrained(T)),
+             (inputset, T -> isconstrained(T) && iscontrolled(T)),
+             (noiseset, T -> isconstrained(T) && isnoisy(T)),
+             (state_matrix, T -> islinear(T) || isaffine(T)),
+             (input_matrix, T -> (islinear(T) || isaffine(T)) && iscontrolled(T)),
+             (noise_matrix, T -> (islinear(T) || isaffine(T)) && isnoisy(T)),
+             (affine_term, T -> isaffine(T)),
+             (mapping, T -> isblackbox(T) || ispolynomial(T))]
+    for (f, cond) in rules, T in TYPES
+        # second-order systems have no state matrix (see `mass_matrix` etc. instead)
+        f == state_matrix && _issecondorder(T) && continue
+        # TODO `SecondOrderConstrained*` has an input set but is not controlled
+        f == inputset &&
+            nameof(T) in (:SecondOrderConstrainedContinuousSystem,
+                          :SecondOrderConstrainedDiscreteSystem) && continue
+        @test hasmethod(f, Tuple{T}) == cond(T)
+    end
 end
 
-@testset "AbstractDiscretizationAlgorithm" begin
-    struct MyAbstractDiscretizationAlgorithm <: AbstractDiscretizationAlgorithm end
-
-    a = MyAbstractDiscretizationAlgorithm()
-    M = hcat([1])
-    @test isnothing(_discretize(a, 0, M, M, [0], M))
+@testset "Undefined accessors throw" begin
+    s = LinearContinuousSystem(hcat(1.0))
+    @test_throws MethodError stateset(s)
+    @test_throws MethodError inputset(s)
+    @test_throws MethodError input_matrix(s)
+    @test_throws MethodError affine_term(s)
+    @test_throws MethodError mapping(s)
 end

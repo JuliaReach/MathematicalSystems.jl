@@ -22,6 +22,10 @@
 
     # check that the system is linear
     @test islinear(s) && !isaffine(s)
+
+    @test noisedim(s) == 0
+    @test !ispolynomial(s) && !isblackbox(s)
+    @test !isnoisy(s) && iscontrolled(s) && !isconstrained(s) && !isparametric(s)
 end
 
 @testset "Constrained LTI system" begin
@@ -43,4 +47,9 @@ end
 
     # check that the system is linear
     @test islinear(s) && !isaffine(s)
+
+    @test stateset(s) == X
+    @test noisedim(s) == 0
+    @test !ispolynomial(s) && !isblackbox(s)
+    @test !isnoisy(s) && iscontrolled(s) && isconstrained(s) && !isparametric(s)
 end
